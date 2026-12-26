@@ -28,7 +28,8 @@
   details { border-top: 1px solid var(--line); padding: 10px 0; }
   details:last-of-type { padding-bottom: 0; }
   summary { cursor: pointer; font-weight: 600; }
-  ol { margin: 10px 0 0; padding-left: 22px; }
+  details p { margin: 12px 0 0; }
+  ol, ul { margin: 10px 0 0; padding-left: 22px; }
   li { margin-bottom: 6px; }
   code { font-size: 0.9em; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
 </style>
@@ -48,12 +49,29 @@
 
     <details>
       <summary>iPhone / iPad (Safari)</summary>
+      <p class="note">Do all of this in Safari, not in the MuseScore app.</p>
+      <p><strong>Set up (one time)</strong></p>
       <ol>
-        <li>Bookmark this page: Share, then Add Bookmark.</li>
-        <li>Tap "Copy bookmarklet code" above.</li>
-        <li>Open Bookmarks, tap Edit, select the new bookmark, and replace its address with the copied code. Name it <code>Score to PDF</code>.</li>
-        <li>On a score page, open Bookmarks and tap <code>Score to PDF</code>.</li>
+        <li>Tap "Copy bookmarklet code" above. The text under it changes to "Copied."</li>
+        <li>Tap the Share button (square with an arrow pointing up), then Add Bookmark, then Save.</li>
+        <li>Open Bookmarks (see "Finding Bookmarks" below), tap Edit at the bottom, then tap the bookmark you just saved.</li>
+        <li>Change its name to <code>Score to PDF</code>.</li>
+        <li>Tap its address, clear it, then long-press the empty field and tap Paste.</li>
+        <li>Tap Done.</li>
       </ol>
+      <p><strong>Use it (every time)</strong></p>
+      <ol>
+        <li>Open the score in Safari and wait until the first page of sheet music is visible.</li>
+        <li>Open Bookmarks and tap <code>Score to PDF</code>. The page scrolls by itself while it loads every page.</li>
+        <li>When the print view appears, tap "Print / Save as PDF".</li>
+        <li>To save a PDF, tap the Share button at the top of the print screen, then Save to Files. To print on paper, choose a printer and tap Print.</li>
+      </ol>
+      <p><strong>Finding Bookmarks</strong></p>
+      <p>The toolbar hides when you scroll down. Scroll up a little, or tap the very top of the screen, to bring it back.</p>
+      <ul>
+        <li>iOS 26 with the default compact layout: tap the <code>...</code> button next to the address bar, then Bookmarks.</li>
+        <li>Older iOS, or the Bottom or Top tab layout: tap the open-book icon in the toolbar, between the Share and Tabs buttons.</li>
+      </ul>
     </details>
     <details>
       <summary>Android (Chrome)</summary>
