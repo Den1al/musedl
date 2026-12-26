@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuseScore to PDF</title>
+<style>
+  :root { color-scheme: light dark; --fg: #16181d; --muted: #5c6370; --bg: #fafaf8; --card: #fff; --line: #dcdde0; --accent: #1f5fbf; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #e8e9ec; --muted: #9aa0ab; --bg: #15171a; --card: #1e2125; --line: #33373d; --accent: #7fb0ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  p { margin: 0 0 12px; }
+  .lead { color: var(--muted); margin-bottom: 28px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type=url] { flex: 1 1 240px; min-width: 0; padding: 10px 12px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+  button, .bookmarklet { display: inline-block; padding: 10px 16px; font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: 8px; cursor: pointer; text-decoration: none; }
+  @media (prefers-color-scheme: dark) { button, .bookmarklet { color: #10131a; } }
+  .bookmarklet { cursor: grab; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .note { color: var(--muted); font-size: 0.9rem; }
+  .error { color: #c0392b; font-size: 0.9rem; min-height: 1.4em; margin: 8px 0 0; }
+  details { border-top: 1px solid var(--line); padding: 10px 0; }
+  details:last-of-type { padding-bottom: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  ol { margin: 10px 0 0; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  code { font-size: 0.9em; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>MuseScore to PDF</h1>
+  <p class="lead">Print a MuseScore score, or save it as a PDF, from your own browser. Works on desktop and mobile.</p>
+
+  <section>
+    <h2>1. Install the bookmarklet (once)</h2>
+    <div class="row">
+      <a class="bookmarklet" id="bookmarklet" href="#">Score to PDF</a>
+      <button type="button" id="copy">Copy bookmarklet code</button>
+    </div>
+    <p class="note" id="copy-status">Desktop: drag the "Score to PDF" button to your bookmarks bar.</p>
+
+    <details>
+      <summary>iPhone / iPad (Safari)</summary>
+      <ol>
+        <li>Bookmark this page: Share, then Add Bookmark.</li>
+        <li>Tap "Copy bookmarklet code" above.</li>
+        <li>Open Bookmarks, tap Edit, select the new bookmark, and replace its address with the copied code. Name it <code>Score to PDF</code>.</li>
+        <li>On a score page, open Bookmarks and tap <code>Score to PDF</code>.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Android (Chrome)</summary>
+      <ol>
+        <li>Bookmark this page with the star in the menu.</li>
+        <li>Tap "Copy bookmarklet code" above.</li>
+        <li>Edit the bookmark, replace its URL with the copied code, and name it <code>mspdf</code>.</li>
+        <li>On a score page, tap the address bar, type <code>mspdf</code>, and tap the bookmark in the suggestions. Opening it from the bookmarks list does not work in Chrome.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section>
+    <h2>2. Open the score</h2>
+    <form id="open-form">
+      <input type="url" id="url" inputmode="url" autocomplete="off" required
+             placeholder="https://musescore.com/user/.../scores/...">
+      <button type="submit">Open score</button>
+    </form>
+    <p class="error" id="error" role="alert"></p>
+  </section>
+
+  <section>
+    <h2>3. Run the bookmarklet on the score page</h2>
+    <p>It scrolls through the score so every page loads, then shows a print view. Tap "Print / Save as PDF" and choose "Save as PDF" in the print dialog.</p>
+    <p class="note">Everything runs in your browser on the score page itself. Nothing is sent to this site or any server. Only use it for scores you are allowed to print or download.</p>
+  </section>
+</main>
+
+<script>
+  var link = document.getElementById('bookmarklet');
+  var copyStatus = document.getElementById('copy-status');
+
+  fetch('bookmarklet.js')
+    .then(function (response) {
+      if (!response.ok) throw new Error(response.status);
+      return response.text();
+    })
+    .then(function (source) { link.href = 'javascript:' + encodeURIComponent(source); })
+    .catch(function () { copyStatus.textContent = 'Could not load the bookmarklet code. Reload the page.'; });
+
+  link.addEventListener('click', function (event) {
+    event.preventDefault();
+    copyStatus.textContent = 'Do not click it here. Add it to your bookmarks, then run it on a score page.';
+  });
+
+  document.getElementById('copy').addEventListener('click', function () {
+    if (!link.href.startsWith('javascript:')) return;
+    // navigator.clipboard is missing on non-HTTPS origins (e.g. a LAN preview).
+    var write = navigator.clipboard ? navigator.clipboard.writeText(link.href) : Promise.reject();
+    write.then(
+      function () { copyStatus.textContent = 'Copied. Paste it as the address of a bookmark.'; },
+      function () { copyStatus.textContent = 'Copy failed. Long-press the "Score to PDF" button and copy its link instead.'; }
+    );
+  });
+
+  document.getElementById('open-form').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var error = document.getElementById('error');
+    var url;
+    try { url = new URL(document.getElementById('url').value.trim()); } catch (e) { url = null; }
+    if (!url || url.protocol !== 'https:' || !/(^|\.)musescore\.com$/.test(url.hostname) || !/\/scores\/\d+/.test(url.pathname)) {
+      error.textContent = 'That is not a MuseScore score URL. It should look like https://musescore.com/user/123/scores/456.';
+      return;
+    }
+    error.textContent = '';
+    window.open(url.href, '_blank', 'noopener');
+  });
+</script>
+</body>
+</html>
